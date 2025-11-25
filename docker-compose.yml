@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16
+    container_name: taskapp_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: taskapp
+    ports:
+      - '5432:5432'
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: taskapp_backend
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/taskapp?schema=public
+      JWT_SECRET: super-secret-change-me
+      JWT_EXPIRES_IN: 7d
+    ports:
+      - '3000:3000'
+    depends_on:
+      - db
+
+  frontend:
+    build: ./frontend
+    container_name: taskapp_frontend
+    ports:
+      - '8080:80'
+    depends_on:
+      - backend
+
+volumes:
+  db_data:

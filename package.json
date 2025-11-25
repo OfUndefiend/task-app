@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@nestjs/passport": "^11.0.5",
+    "@nestjs/swagger": "^11.2.3",
+    "swagger-ui-express": "^5.0.1"
+  }
+}

@@ -1,0 +1,36 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "binary"
+}
+
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  authoredTasks Task[] @relation("AuthorTasks")
+  assignedTasks Task[] @relation("AssigneeTasks")
+}
+
+model Task {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  createdAt   DateTime @default(now())
+
+  authorId    Int
+  assigneeId  Int
+
+  author      User @relation("AuthorTasks", fields: [authorId], references: [id], onDelete: Cascade)
+  assignee    User @relation("AssigneeTasks", fields: [assigneeId], references: [id], onDelete: Restrict)
+
+  @@index([authorId])
+  @@index([assigneeId])
+}
